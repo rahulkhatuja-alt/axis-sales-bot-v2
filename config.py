@@ -157,3 +157,15 @@ SOS_CATEGORIES = {
         "route_to": "product_team",
     },
 }
+
+PRODUCTS_WITH_PDF = {
+    "Smart Term Plan Plus",
+    "Smart Secure Plus Plan",
+    "Guaranteed Lifetime Income",
+    "Savings Advantage Plan",
+    "Shiksha Plus Super Plan",
+    "Fast Track Super",
+    "Forever Young Pension",
+    "Platinum Wealth",
+    "Saral Pension",
+}
