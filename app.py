@@ -1,4 +1,3 @@
-
 import streamlit as st
 import pandas as pd
 from datetime import datetime, timedelta
@@ -7,7 +6,53 @@ from rag import SalesRAG
 from sos import init_sos_log, handle_sos
 from config import SOS_CATEGORIES, FAMILY_TO_PRODUCTS, PRODUCTS_WITH_PDF
 
-st.set_page_config(page_title="Axis Max Sales Assistant", layout="wide")
+st.set_page_config(
+    page_title="Axis Max Sales Assistant",
+    page_icon="🛡️",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+
+# ---------- Custom CSS ----------
+st.markdown("""
+<style>
+    .main-header {
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: #1f4e79;
+        margin-bottom: 0.2rem;
+    }
+    .sub-header {
+        font-size: 1rem;
+        color: #6c757d;
+        margin-bottom: 1.5rem;
+    }
+    .customer-card {
+        background: #ffffff;
+        border: 1px solid #e0e0e0;
+        border-radius: 12px;
+        padding: 1.2rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+    }
+    .active-lead-badge {
+        background: #0d6efd;
+        color: white;
+        padding: 2px 10px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    .score-high { color: #198754; font-weight: 700; }
+    .score-mid { color: #fd7e14; font-weight: 700; }
+    .score-low { color: #6c757d; font-weight: 700; }
+    .stButton button {
+        border-radius: 8px;
+        font-weight: 600;
+    }
+</style>
+""", unsafe_allow_html=True)
+
 init_sos_log()
 
 @st.cache_resource
@@ -21,25 +66,33 @@ def load_rag():
 df = load_data()
 rag = load_rag()
 
-st.sidebar.title("Axis Max Sales Assistant")
-mode = st.sidebar.radio("Mode", ["Pre-Meeting","In-Meeting","SOS","Quick Lookup"])
+# ---------- Sidebar ----------
+st.sidebar.markdown("## 🛡️ Axis Max Sales Assistant")
+st.sidebar.caption("AI-powered planning for life insurance sellers")
+
+mode = st.sidebar.radio(
+    "Navigate",
+    ["📋 Pre-Meeting", "👥 All Customers", "🗣️ In-Meeting", "🆘 SOS", "🔍 Quick Lookup", "💬 Ask Anything"],
+)
+
 seller_id = st.sidebar.text_input("Seller ID", value="SELL-001")
 
-# Tweak 8: Demo script in sidebar
 st.sidebar.divider()
-with st.sidebar.expander("Demo script"):
+with st.sidebar.expander("📖 Demo script"):
     st.markdown("""
-    1. **Pre-Meeting** - see top 15 ranked customers + plan summary
-    2. Click **Generate Pitch** -> 100-word cited pitch
-    3. **In-Meeting** -> Not interested -> "mehnga hai" -> cited objection
-    4. **In-Meeting** -> Partial -> "savings chahiye" -> family options
-    5. **In-Meeting** -> Interested -> "waiting period critical illness"
-    6. **SOS** -> SOS-01 -> 4-part response + auto-log
-    7. **Quick Lookup** -> "grace period" -> answer with source
+    1. **Pre-Meeting** — top customers + plan summary
+    2. **All Customers** — search, filter, export
+    3. **In-Meeting** — 3 branches (objection / preference / product Q&A)
+    4. **SOS** — 7 fallback categories + auto-log
+    5. **Quick Lookup** — product-scoped PDF search
+    6. **Ask Anything** — free-text RAG chat
     """)
 
-if mode == "Pre-Meeting":
-    st.header("Today's Priority List (Top 50)")
+# ---------- Pre-Meeting ----------
+if mode == "📋 Pre-Meeting":
+    st.markdown('<div class="main-header">Today\'s Priority Plan</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sub-header">Ranked by active leads, life-stage triggers, protection gap, and recency</div>', unsafe_allow_html=True)
+
     scored = []
     for _, row in df.iterrows():
         c = row.to_dict()
@@ -49,26 +102,43 @@ if mode == "Pre-Meeting":
                        "family": family, "product": product, "diff": diff})
     ranked = sorted(scored, key=lambda x: x["score"], reverse=True)[:50]
 
-    # Tweak 3: Plan My Day summary
     active_leads = [c for c in ranked if c["active_lead"]]
     high_priority = [c for c in ranked if c["score"] >= 60 and not c["active_lead"]]
-    st.info(f"**Today's plan:** {len(active_leads)} active leads to follow up, "
-            f"{len(high_priority)} high-priority new conversations, "
-            f"{len(ranked)} total in the list.")
+    col1, col2, col3, col4 = st.columns(4)
+    col1.metric("Total in list", len(ranked))
+    col2.metric("Active leads", len(active_leads))
+    col3.metric("High priority", len(high_priority))
+    col4.metric("Avg score", f"{sum(c['score'] for c in ranked)/len(ranked):.1f}")
 
-    for c in ranked[:15]:
-        badge = "ACTIVE LEAD" if c["active_lead"] else ""
-        st.markdown(f"### {c['name']} - Score: {c['score']} {badge}")
-        col1, col2 = st.columns([2,1])
+    st.info(f"**Today's plan:** {len(active_leads)} active leads to follow up, "
+            f"{len(high_priority)} high-priority new conversations.")
+
+    plan_df = pd.DataFrame([{
+        "Customer ID": c["customer_id"], "Name": c["name"], "Score": c["score"],
+        "Reasons": "; ".join(c["reasons"][:3]), "Recommended Product": c["product"],
+        "Family": c["family"], "Active Lead": c["active_lead"],
+    } for c in ranked])
+    st.download_button(
+        "⬇️ Download today's plan (CSV)",
+        plan_df.to_csv(index=False).encode("utf-8"),
+        "today_plan.csv", "text/csv",
+    )
+    st.divider()
+
+    for c in ranked[:20]:
+        badge = '<span class="active-lead-badge">ACTIVE LEAD</span>' if c["active_lead"] else ""
+        score_class = "score-high" if c["score"] >= 70 else "score-mid" if c["score"] >= 45 else "score-low"
+        st.markdown('<div class="customer-card">', unsafe_allow_html=True)
+        st.markdown(f"### {c['name']} {badge} <span class='{score_class}'>Score: {c['score']}</span>", unsafe_allow_html=True)
+        col1, col2 = st.columns([3, 1])
         with col1:
-            st.write("**Reasons:** " + "; ".join(c["reasons"][:3]))
-            st.write(f"**Age:** {c['age']} | **Income:** Rs {c['annual_income']:,} | Cover: Rs {c['existing_life_cover']:,}")
+            st.write("**Why today:** " + "; ".join(c["reasons"][:3]))
+            st.write(f"**Age:** {c['age']} | **Income:** ₹{c['annual_income']:,} | **Cover:** ₹{c['existing_life_cover']:,}")
             st.write(f"**Recommended:** {c['product']} ({c['family']})")
-            # Tweak 7: honest coverage warning
             if c["product"] not in PRODUCTS_WITH_PDF:
-                st.caption("Brochure not yet ingested for this product - pitch may cite related product.")
+                st.caption("⚠️ Brochure not yet ingested for this product — pitch may cite related product.")
             if c["active_lead"]:
-                st.write(f"**Follow-up:** {c['follow_up_date']} - {c['lead_reason']}")
+                st.write(f"**Follow-up:** {c['follow_up_date']} — {c['lead_reason']}")
         with col2:
             if st.button("Generate Pitch", key=f"btn_pitch_{c['customer_id']}"):
                 with st.spinner("Generating pitch..."):
@@ -78,42 +148,133 @@ if mode == "Pre-Meeting":
                     st.session_state[f"pitch_src_{c['customer_id']}"] = retrieved
         if f"pitch_text_{c['customer_id']}" in st.session_state:
             st.info(st.session_state[f"pitch_text_{c['customer_id']}"])
-            # Tweak 4: show source pages under pitch
             srcs_ret = st.session_state.get(f"pitch_src_{c['customer_id']}", [])
             if srcs_ret:
                 srcs = ", ".join(set(
                     f"{doc.metadata.get('source_file','?')} p.{doc.metadata.get('page','?')}"
                     for doc, _ in srcs_ret[:2]
                 ))
-                st.caption(f"Sources: {srcs}")
-        st.divider()
+                st.caption(f"📚 Sources: {srcs}")
+        st.markdown('</div>', unsafe_allow_html=True)
 
-elif mode == "In-Meeting":
-    st.header("In-Meeting Assistant")
+# ---------- All Customers ----------
+elif mode == "👥 All Customers":
+    st.markdown('<div class="main-header">All Customers</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sub-header">Search, filter, and inspect any customer profile</div>', unsafe_allow_html=True)
+
+    scored = []
+    for _, row in df.iterrows():
+        c = row.to_dict()
+        score, reasons = compute_priority(c)
+        family, product, diff = recommend_product_for_customer(c)
+        scored.append({**c, "score": score, "reasons": reasons,
+                       "family": family, "product": product, "diff": diff})
+    all_df = pd.DataFrame(scored)
+
+    col1, col2, col3, col4 = st.columns(4)
+    search = col1.text_input("🔍 Search name or ID")
+    lead_filter = col2.selectbox("Lead status", ["All", "Active leads only", "Non-active only"])
+    stage_filter = col3.selectbox("Life stage", ["All"] + sorted(all_df["life_stage_trigger"].unique().tolist()))
+    risk_filter = col4.selectbox("Risk appetite", ["All"] + sorted(all_df["risk_appetite"].unique().tolist()))
+
+    filtered = all_df.copy()
+    if search:
+        filtered = filtered[filtered["name"].str.contains(search, case=False) | filtered["customer_id"].str.contains(search, case=False)]
+    if lead_filter == "Active leads only":
+        filtered = filtered[filtered["active_lead"] == True]
+    elif lead_filter == "Non-active only":
+        filtered = filtered[filtered["active_lead"] == False]
+    if stage_filter != "All":
+        filtered = filtered[filtered["life_stage_trigger"] == stage_filter]
+    if risk_filter != "All":
+        filtered = filtered[filtered["risk_appetite"] == risk_filter]
+
+    st.write(f"**{len(filtered)} customers match your filters**")
+
+    display_cols = ["customer_id", "name", "age", "annual_income", "existing_life_cover",
+                    "life_stage_trigger", "risk_appetite", "score", "product", "active_lead"]
+    st.dataframe(
+        filtered[display_cols].sort_values("score", ascending=False),
+        use_container_width=True,
+        hide_index=True,
+    )
+
+    st.download_button(
+        "⬇️ Download filtered list (CSV)",
+        filtered.to_csv(index=False).encode("utf-8"),
+        "customers_filtered.csv", "text/csv",
+    )
+
+    st.divider()
+    st.subheader("Customer detail")
+    cust_options = filtered.apply(lambda r: f"{r['customer_id']} - {r['name']}", axis=1).tolist()
+    if cust_options:
+        selected = st.selectbox("Select customer to inspect", cust_options, key="all_cust_select")
+        cid = selected.split(" - ")[0]
+        c = all_df[all_df["customer_id"] == cid].iloc[0].to_dict()
+        col1, col2 = st.columns(2)
+        with col1:
+            st.write(f"**Name:** {c['name']}")
+            st.write(f"**Age:** {c['age']} | **Income:** ₹{c['annual_income']:,}")
+            st.write(f"**Marital status:** {c['marital_status']} | **Dependents:** {c['dependents']}")
+            st.write(f"**Occupation:** {c['occupation']}")
+            st.write(f"**Existing cover:** ₹{c['existing_life_cover']:,}")
+            st.write(f"**Health cover:** ₹{c['existing_health_cover']:,}")
+        with col2:
+            st.write(f"**Score:** {c['score']}")
+            st.write("**Reasons:** " + "; ".join(c["reasons"]))
+            st.write(f"**Life stage:** {c['life_stage_trigger']}")
+            st.write(f"**Risk appetite:** {c['risk_appetite']}")
+            st.write(f"**Recommended:** {c['product']} ({c['family']})")
+            st.write(f"**Notes:** {c['notes']}")
+        if st.button("Generate Pitch for this customer"):
+            with st.spinner("Generating pitch..."):
+                retrieved = rag.retrieve(f"{c['product']} {c['life_stage_trigger']} {c['notes']}")
+                pitch = rag.generate_pitch(c, c["product"], c["diff"], retrieved)
+                st.info(pitch)
+                if retrieved:
+                    srcs = ", ".join(set(
+                        f"{doc.metadata.get('source_file','?')} p.{doc.metadata.get('page','?')}"
+                        for doc, _ in retrieved[:2]
+                    ))
+                    st.caption(f"📚 Sources: {srcs}")
+
+# ---------- In-Meeting ----------
+elif mode == "🗣️ In-Meeting":
+    st.markdown('<div class="main-header">In-Meeting Assistant</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sub-header">Interactive help during a customer conversation</div>', unsafe_allow_html=True)
+
     customer_options = df.apply(lambda r: f"{r['customer_id']} - {r['name']}", axis=1).tolist()
     selected_label = st.selectbox("Select Customer", customer_options)
     customer_id = selected_label.split(" - ")[0]
     customer = df[df["customer_id"] == customer_id].iloc[0].to_dict()
-    st.write(f"**Customer:** {customer['name']} | Age {customer['age']} | Income Rs {customer['annual_income']:,} | Note: {customer['notes']}")
+
+    col1, col2, col3 = st.columns(3)
+    col1.metric("Age", customer["age"])
+    col2.metric("Income", f"₹{customer['annual_income']:,}")
+    col3.metric("Existing cover", f"₹{customer['existing_life_cover']:,}")
+    st.write(f"**Note:** {customer['notes']}")
+
     st.subheader("Customer Response")
-    response_type = st.radio("What did the customer say?",
-        ["Not interested","Partial / preference mismatch","Interested in same product"])
+    response_type = st.radio(
+        "What did the customer say?",
+        ["Not interested", "Partial / preference mismatch", "Interested in same product"],
+    )
 
     if response_type == "Not interested":
         reason = st.text_input("Reason (e.g., mehnga hai, already covered)", key="objection_reason")
         if st.button("Handle Objection"):
             with st.spinner("Finding response..."):
-                # Tweak 1: anchor query to product name
                 family, product, diff = recommend_product_for_customer(customer)
                 retrieved = rag.retrieve(f"{product} affordability premium tax benefit {reason}")
                 if retrieved:
                     ans, _ = rag.answer(f"{product} objection: customer says {reason}. How to respond?")
-                    if ans: st.markdown(ans)
-                    else: st.warning("Cannot verify from brochure. Use SOS-01 (Info gap).")
+                    if ans:
+                        st.markdown(ans)
+                    else:
+                        st.warning("Cannot verify from brochure. Use SOS-01 (Info gap).")
                 else:
                     st.warning("No brochure context. Use SOS-01 (Info gap).")
-        st.subheader("Active Lead")
-        # Tweak 6: persist active lead to CSV
         if st.button("Mark as Active Lead (interested but no time)"):
             df.loc[df["customer_id"] == customer_id, "active_lead"] = True
             df.loc[df["customer_id"] == customer_id, "lead_reason"] = "Marked during meeting"
@@ -121,8 +282,7 @@ elif mode == "In-Meeting":
                 datetime.now() + timedelta(days=5)
             ).strftime("%Y-%m-%d")
             df.to_csv("data/customers.csv", index=False)
-            st.success(f"{customer['name']} marked as active lead. Follow-up +5 days. "
-                       f"Will appear at top of tomorrow's priority list.")
+            st.success(f"{customer['name']} marked as active lead. Follow-up +5 days.")
             st.cache_resource.clear()
 
     elif response_type == "Partial / preference mismatch":
@@ -130,59 +290,76 @@ elif mode == "In-Meeting":
         if st.button("Route Preference"):
             family, keyword = route_preference(pref)
             if family:
-                st.success(f"Preference '{keyword}' -> **{family}**")
+                st.success(f"Preference '{keyword}' → **{family}**")
                 products = FAMILY_TO_PRODUCTS.get(family, [])
                 if products:
                     st.write("### Options in this family")
                     for name, diff in products[:3]:
-                        st.write(f"- **{name}** - {diff}")
+                        st.write(f"- **{name}** — {diff}")
                     with st.spinner("Generating alternate pitch..."):
                         retrieved = rag.retrieve(f"{products[0][0]} {pref}")
                         pitch = rag.generate_pitch(customer, products[0][0], products[0][1], retrieved)
                         st.info(pitch)
                 else:
-                    st.warning("No products in family -> triggers SOS-02")
+                    st.warning("No products in family → triggers SOS-02")
             else:
-                st.error("No family match -> triggers SOS-02 (product gap).")
-                st.info("Try keywords like: savings, returns, guaranteed, ULIP, market, monthly income, child, education, retirement, pension, annuity, health, critical illness.")
+                st.error("No family match → triggers SOS-02 (product gap).")
+                st.info("Try keywords: savings, returns, guaranteed, ULIP, market, monthly income, child, education, retirement, pension, annuity, health, critical illness.")
 
     else:
-        st.success("Customer interested - full RAG support enabled")
+        st.success("Customer interested — full RAG support enabled")
         question = st.text_input("Ask a product question")
         if st.button("Ask"):
             with st.spinner("Searching brochure..."):
                 ans, retrieved = rag.answer(question)
-                if ans: st.markdown(ans)
-                else: st.warning("Not in brochure -> use SOS-01 (Info gap)")
+                if ans:
+                    st.markdown(ans)
+                else:
+                    st.warning("Not in brochure → use SOS-01 (Info gap)")
 
-elif mode == "SOS":
-    st.header("SOS - Fallback")
-    cat_id = st.selectbox("Select SOS category", list(SOS_CATEGORIES.keys()),
-        format_func=lambda x: f"{x}: {SOS_CATEGORIES[x]['label']}")
+# ---------- SOS ----------
+elif mode == "🆘 SOS":
+    st.markdown('<div class="main-header">SOS — Fallback</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sub-header">Fixed fallback responses — never hallucinated</div>', unsafe_allow_html=True)
+
+    cat_id = st.selectbox(
+        "Select SOS category",
+        list(SOS_CATEGORIES.keys()),
+        format_func=lambda x: f"{x}: {SOS_CATEGORIES[x]['label']}",
+    )
     customer_id = st.selectbox("Customer", df["customer_id"].tolist())
     product_ctx = st.text_input("Product in focus", value="Smart Term Plan Plus")
     trigger_text = st.text_input("What did the customer ask?")
+
     if st.button("Trigger SOS"):
         result = handle_sos(cat_id, seller_id, customer_id, product_ctx, trigger_text)
-        st.error(f"**{result['sos_id']} - {result['label']}**")
+        st.error(f"**{result['sos_id']} — {result['label']}**")
         st.markdown(f"**WHAT TO SAY:**\n\n> {result['what_to_say']}")
-        st.markdown(f"**WHAT NOT TO SAY:**\n\n> {result['what_not_to_say']}")
-        st.markdown(f"**NEXT ACTION:**\n\n> {result['next_action']}")
-        st.success(f"Auto-logged. Record types: {', '.join(result['record_types'])} | Routed to: {result['route_to']}")
+        st.markdown(f"**WHAT NOT TO SAY:**\n\n> ❌ {result['what_not_to_say']}")
+        st.markdown(f"**NEXT ACTION:**\n\n> → {result['next_action']}")
+        st.success(f"✅ Auto-logged. Record types: {', '.join(result['record_types'])} | Routed to: {result['route_to']}")
+
     st.subheader("SOS Log (latest 10)")
     try:
         log = pd.read_csv("data/sos_records.csv").tail(10)
-        st.dataframe(log)
+        st.dataframe(log, use_container_width=True)
+        st.download_button(
+            "⬇️ Download full SOS log (CSV)",
+            pd.read_csv("data/sos_records.csv").to_csv(index=False).encode("utf-8"),
+            "sos_records.csv", "text/csv",
+        )
     except Exception:
         st.write("No records yet.")
 
-elif mode == "Quick Lookup":
-    st.header("Quick Lookup (Product-Locked PDF Search)")
+# ---------- Quick Lookup ----------
+elif mode == "🔍 Quick Lookup":
+    st.markdown('<div class="main-header">Quick Lookup</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sub-header">Product-locked PDF search with source pages</div>', unsafe_allow_html=True)
+
     product_ctx = st.text_input("Active product", value="Smart Term Plan Plus")
     query = st.text_input("Search within this product's brochure")
     if st.button("Search"):
         with st.spinner("Searching..."):
-            # Tweak 5: lock scope to product
             scoped_query = f"{product_ctx} {query}" if product_ctx else query
             ans, retrieved = rag.answer(scoped_query)
             if ans:
@@ -191,4 +368,36 @@ elif mode == "Quick Lookup":
                     for doc, score in retrieved:
                         st.write(f"- {doc.metadata.get('source_file')} p.{doc.metadata.get('page')} (score {score:.2f})")
             else:
-                st.warning("Not found in brochure -> SOS-01 (Info gap)")
+                st.warning("Not found in brochure → SOS-01 (Info gap)")
+
+# ---------- Ask Anything ----------
+elif mode == "💬 Ask Anything":
+    st.markdown('<div class="main-header">Ask Anything</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sub-header">Free-text chat with the brochure knowledge base</div>', unsafe_allow_html=True)
+
+    if "chat_history" not in st.session_state:
+        st.session_state.chat_history = []
+
+    for msg in st.session_state.chat_history:
+        with st.chat_message(msg["role"]):
+            st.markdown(msg["content"])
+
+    if prompt := st.chat_input("Ask about any product, clause, tax benefit, claim process..."):
+        st.session_state.chat_history.append({"role": "user", "content": prompt})
+        with st.chat_message("user"):
+            st.markdown(prompt)
+        with st.chat_message("assistant"):
+            with st.spinner("Searching brochures..."):
+                ans, retrieved = rag.answer(prompt)
+                if ans:
+                    st.markdown(ans)
+                    if retrieved:
+                        with st.expander("Sources"):
+                            for doc, score in retrieved[:3]:
+                                st.write(f"- {doc.metadata.get('source_file')} p.{doc.metadata.get('page')} (score {score:.2f})")
+                else:
+                    st.warning("Not in brochure → SOS-01 (Info gap). Try rephrasing or use Quick Lookup.")
+        st.session_state.chat_history.append({
+            "role": "assistant",
+            "content": ans if ans else "Not found in brochure → SOS-01 (Info gap).",
+        })
