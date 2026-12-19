@@ -1,0 +1,101 @@
+customer_id,name,age,annual_income,marital_status,dependents,existing_life_cover,existing_health_cover,occupation,risk_appetite,life_stage_trigger,last_contact_days,notes,active_lead,lead_reason,follow_up_date,preferred_language
+CUST-001,Ravi Kumar,32,500000,Single,0,2500000,300000,Consultant,Conservative,Retirement approaching,9,Asked about child education planning last call,False,,,English
+CUST-002,Ritu Sharma,38,1200000,Married,1,15000000,1000000,Doctor,Conservative,None,109,Asked about critical illness cover,False,,,Hinglish
+CUST-003,Rahul Desai,34,1200000,Single,0,0,0,Engineer,Moderate,New child,118,Asked about surrender value,True,"Wanted to discuss with spouse, follow up",2026-12-26,Hinglish
+CUST-004,Manoj Joshi,30,1500000,Single,0,15000000,300000,Teacher,Aggressive,Home loan,26,Prefers online claim process,True,"Interested but busy, call later",2026-12-25,Hinglish
+CUST-005,Vikram Desai,48,900000,Single,0,5000000,300000,Doctor,Aggressive,Job change,63,Interested in tax saving options,False,,,Hinglish
+CUST-006,Nisha Iyer,49,1500000,Married,2,0,300000,Teacher,Conservative,Home loan,146,Wants annual premium option,False,,,Hinglish
+CUST-007,Sunita Kapoor,38,3000000,Single,0,10000000,300000,Engineer,Moderate,None,150,Prefers online claim process,True,Needs time to review documents,2026-12-25,Hinglish
+CUST-008,Rekha Desai,39,900000,Single,0,0,0,Teacher,Conservative,Retirement approaching,98,Requested callback next month,True,Needs time to review documents,2026-12-21,Hinglish
+CUST-009,Geeta Sharma,25,700000,Single,0,5000000,0,Engineer,Moderate,Job change,46,Asked about surrender value,False,,,English
+CUST-010,Priya Singh,44,1200000,Married,2,2500000,0,Banker,Aggressive,Marriage,62,Asked about child education planning last call,False,,,English
+CUST-011,Sunita Verma,30,700000,Single,0,0,300000,Engineer,Conservative,Job change,156,Prefers online claim process,False,,,English
+CUST-012,Pooja Nair,37,1500000,Single,0,5000000,1000000,Teacher,Aggressive,Marriage,6,Requested callback next month,False,,,English
+CUST-013,Vikram Malhotra,39,500000,Married,0,2500000,0,Business owner,Conservative,Marriage,172,Wants to increase existing cover,False,,,English
+CUST-014,Rahul Das,33,3000000,Married,3,10000000,300000,Govt employee,Conservative,Retirement approaching,14,Comparing with competitor product,True,"Wanted to discuss with spouse, follow up",2026-12-23,English
+CUST-015,Rekha Verma,50,2000000,Married,1,2500000,300000,Engineer,Aggressive,Retirement approaching,64,Wants to discuss with spouse before deciding,False,,,Hinglish
+CUST-016,Neha Rao,31,500000,Married,0,2500000,300000,IT professional,Moderate,Home loan,98,Asked about child education planning last call,False,,,Hinglish
+CUST-017,Sneha Bhat,41,3000000,Single,0,10000000,1000000,Sales manager,Conservative,New child,81,Asked about child education planning last call,True,"Wanted to discuss with spouse, follow up",2026-12-21,Hinglish
+CUST-018,Pooja Rao,57,900000,Married,0,2500000,0,Teacher,Aggressive,Job change,64,Requested callback next month,True,"Wanted to discuss with spouse, follow up",2026-12-26,English
+CUST-019,Suresh Joshi,51,2000000,Single,0,2500000,500000,Freelancer,Conservative,Marriage,19,Asked about child education planning last call,False,,,Hinglish
+CUST-020,Swati Joshi,31,700000,Married,2,2500000,500000,Doctor,Conservative,Retirement approaching,140,Wants annual premium option,False,,,Hinglish
+CUST-021,Sunita Gupta,58,500000,Single,0,0,300000,Engineer,Moderate,Marriage,155,Concerned about premium affordability,True,"Interested but busy, call later",2026-12-20,English
+CUST-022,Ritu Patel,41,3000000,Single,0,0,0,IT professional,Aggressive,Marriage,34,Comparing with competitor product,False,,,Hinglish
+CUST-023,Meena Kapoor,35,3000000,Single,0,15000000,0,IT professional,Conservative,Marriage,150,Asked about surrender value,True,Asked for callback next week,2026-12-25,Hinglish
+CUST-024,Pooja Singh,33,500000,Single,0,5000000,0,Banker,Moderate,Job change,105,Requested callback next month,False,,,English
+CUST-025,Ajay Nair,40,900000,Married,3,0,300000,Engineer,Aggressive,Home loan,180,Wants to discuss with spouse before deciding,False,,,Hinglish
+CUST-026,Manoj Nair,27,3000000,Married,1,10000000,500000,IT professional,Moderate,None,50,Prefers online claim process,False,,,Hinglish
+CUST-027,Ravi Mehta,42,700000,Single,0,5000000,1000000,IT professional,Aggressive,New child,67,Interested in tax saving options,False,,,Hinglish
+CUST-028,Ashok Singh,27,700000,Single,0,5000000,500000,Govt employee,Moderate,Job change,49,Wants guaranteed returns,False,,,English
+CUST-029,Asha Mehta,52,500000,Married,2,10000000,0,Teacher,Aggressive,None,77,Asked about surrender value,False,,,Hinglish
+CUST-030,Vijay Verma,51,2000000,Single,0,5000000,300000,Consultant,Conservative,Job change,78,Prefers online claim process,False,,,English
+CUST-031,Neha Malhotra,44,1500000,Married,3,15000000,500000,Freelancer,Moderate,None,44,Comparing with competitor product,False,,,English
+CUST-032,Pooja Chopra,43,2000000,Married,1,5000000,300000,Consultant,Conservative,New child,117,Prefers online claim process,True,Asked for callback next week,2026-12-20,Hinglish
+CUST-033,Lata Bose,56,2500000,Married,1,0,0,IT professional,Moderate,Job change,64,Wants to discuss with spouse before deciding,False,,,Hinglish
+CUST-034,Arjun Chopra,33,3000000,Single,0,10000000,1000000,Freelancer,Aggressive,Marriage,64,Comparing with competitor product,False,,,Hinglish
+CUST-035,Ritu Mehta,58,3000000,Married,2,10000000,0,Banker,Aggressive,Job change,21,Interested in tax saving options,False,,,English
+CUST-036,Geeta Das,39,2500000,Married,1,0,1000000,IT professional,Moderate,Home loan,108,Prefers online claim process,False,,,English
+CUST-037,Ravi Desai,49,3000000,Married,2,5000000,1000000,Business owner,Moderate,Retirement approaching,57,Wants guaranteed returns,False,,,Hinglish
+CUST-038,Suresh Desai,56,500000,Single,0,5000000,1000000,Sales manager,Aggressive,New child,101,Requested callback next month,True,"Wanted to discuss with spouse, follow up",2026-12-23,English
+CUST-039,Neha Bose,52,900000,Single,0,2500000,0,Banker,Moderate,Marriage,98,Wants guaranteed returns,False,,,Hinglish
+CUST-040,Vikram Patel,41,700000,Single,0,0,0,IT professional,Moderate,Home loan,52,Asked about child education planning last call,False,,,English
+CUST-041,Swati Verma,40,900000,Single,0,0,300000,Consultant,Moderate,Job change,30,Interested in tax saving options,False,,,Hinglish
+CUST-042,Karan Kumar,31,500000,Single,0,15000000,1000000,Consultant,Moderate,None,161,Concerned about premium affordability,False,,,English
+CUST-043,Ashok Mehta,44,700000,Married,2,15000000,1000000,IT professional,Aggressive,Retirement approaching,126,Wants to discuss with spouse before deciding,False,,,Hinglish
+CUST-044,Ravi Chopra,48,3000000,Married,3,2500000,500000,Freelancer,Aggressive,Retirement approaching,152,Wants guaranteed returns,False,,,Hinglish
+CUST-045,Vijay Mehta,40,700000,Single,0,10000000,300000,IT professional,Moderate,Retirement approaching,84,Interested in tax saving options,False,,,Hinglish
+CUST-046,Ritu Kapoor,38,2000000,Single,0,5000000,500000,IT professional,Aggressive,Job change,49,Wants to discuss with spouse before deciding,False,,,English
+CUST-047,Nisha Nair,51,3000000,Married,3,10000000,1000000,Engineer,Conservative,None,149,Asked about critical illness cover,True,Needs time to review documents,2026-12-21,Hinglish
+CUST-048,Kavita Reddy,52,2000000,Single,0,10000000,500000,Banker,Moderate,New child,138,Wants annual premium option,False,,,English
+CUST-049,Deepak Nair,37,1200000,Single,0,5000000,500000,Banker,Conservative,Home loan,78,Asked about child education planning last call,False,,,English
+CUST-050,Anil Joshi,42,500000,Married,2,2500000,1000000,Freelancer,Conservative,Retirement approaching,113,Asked about critical illness cover,False,,,English
+CUST-051,Anil Patel,28,1500000,Single,0,0,0,Doctor,Moderate,Home loan,145,Wants guaranteed returns,False,,,English
+CUST-052,Sunil Joshi,40,700000,Single,0,15000000,300000,Consultant,Aggressive,Retirement approaching,79,Requested callback next month,False,,,English
+CUST-053,Arjun Sharma,31,1200000,Married,2,0,300000,Govt employee,Conservative,Retirement approaching,177,Requested callback next month,True,Needs time to review documents,2026-12-20,Hinglish
+CUST-054,Sanjay Bhat,27,1200000,Single,0,5000000,1000000,Business owner,Conservative,Retirement approaching,30,Asked about surrender value,False,,,English
+CUST-055,Anil Joshi,34,1500000,Married,0,0,300000,Freelancer,Moderate,New child,120,Wants annual premium option,False,,,Hinglish
+CUST-056,Nikhil Desai,50,1500000,Single,0,10000000,0,Engineer,Aggressive,New child,24,Concerned about premium affordability,True,"Wanted to discuss with spouse, follow up",2026-12-23,Hinglish
+CUST-057,Rekha Chopra,27,900000,Single,0,15000000,1000000,Teacher,Moderate,Retirement approaching,90,Prefers online claim process,True,"Interested but busy, call later",2026-12-24,Hinglish
+CUST-058,Nisha Kapoor,31,900000,Single,0,10000000,1000000,IT professional,Moderate,Retirement approaching,23,Asked about critical illness cover,False,,,Hinglish
+CUST-059,Geeta Das,45,700000,Single,0,15000000,0,IT professional,Aggressive,Home loan,133,Asked about critical illness cover,False,,,Hinglish
+CUST-060,Seema Singh,53,500000,Married,2,15000000,300000,IT professional,Moderate,None,156,Concerned about premium affordability,False,,,English
+CUST-061,Kavita Gupta,44,500000,Single,0,0,300000,Freelancer,Conservative,None,75,Asked about surrender value,False,,,Hinglish
+CUST-062,Vinod Malhotra,51,3000000,Single,0,2500000,1000000,Doctor,Aggressive,New child,71,Prefers online claim process,True,"Interested but busy, call later",2026-12-21,Hinglish
+CUST-063,Prakash Shah,25,1500000,Single,0,15000000,1000000,Banker,Conservative,Job change,140,Prefers online claim process,False,,,Hinglish
+CUST-064,Prakash Rao,45,1200000,Married,3,2500000,1000000,Govt employee,Conservative,None,167,Interested in tax saving options,False,,,Hinglish
+CUST-065,Geeta Sharma,27,900000,Single,0,0,1000000,Doctor,Conservative,Retirement approaching,168,Interested in tax saving options,False,,,English
+CUST-066,Ravi Rao,55,1500000,Single,0,15000000,1000000,Banker,Aggressive,None,125,Asked about surrender value,True,"Wanted to discuss with spouse, follow up",2026-12-22,English
+CUST-067,Rohit Bose,40,1500000,Married,0,10000000,0,Doctor,Aggressive,None,77,Asked about child education planning last call,False,,,English
+CUST-068,Ajay Bhat,45,500000,Single,0,5000000,500000,Doctor,Moderate,Home loan,45,Wants to discuss with spouse before deciding,True,Needs time to review documents,2026-12-24,English
+CUST-069,Geeta Joshi,56,900000,Married,3,5000000,1000000,Sales manager,Moderate,Home loan,19,Wants to increase existing cover,False,,,Hinglish
+CUST-070,Prakash Singh,44,2500000,Single,0,10000000,500000,Business owner,Conservative,Retirement approaching,147,Asked about critical illness cover,False,,,Hinglish
+CUST-071,Sneha Desai,43,500000,Single,0,5000000,0,Freelancer,Aggressive,Marriage,59,Requested callback next month,False,,,Hinglish
+CUST-072,Shweta Bose,39,1200000,Single,0,2500000,0,IT professional,Aggressive,Job change,94,Wants annual premium option,False,,,English
+CUST-073,Swati Malhotra,30,1500000,Single,0,10000000,300000,Sales manager,Conservative,Marriage,43,Wants guaranteed returns,True,Needs time to review documents,2026-12-24,Hinglish
+CUST-074,Nisha Kapoor,46,700000,Single,0,0,300000,Banker,Conservative,New child,102,Asked about child education planning last call,False,,,Hinglish
+CUST-075,Rohit Nair,32,3000000,Single,0,5000000,1000000,Freelancer,Aggressive,New child,159,Asked about surrender value,False,,,Hinglish
+CUST-076,Shweta Chopra,39,700000,Single,0,5000000,1000000,Teacher,Conservative,New child,61,Asked about surrender value,True,Asked for callback next week,2026-12-20,Hinglish
+CUST-077,Seema Desai,54,2000000,Single,0,15000000,300000,Govt employee,Moderate,Marriage,9,Wants annual premium option,False,,,Hinglish
+CUST-078,Swati Kapoor,38,3000000,Single,0,2500000,500000,Banker,Conservative,New child,102,Wants guaranteed returns,False,,,English
+CUST-079,Pooja Gupta,32,3000000,Married,1,15000000,0,Consultant,Conservative,Home loan,18,Asked about surrender value,False,,,English
+CUST-080,Meena Gupta,38,1200000,Single,0,2500000,0,Sales manager,Moderate,Marriage,45,Wants to discuss with spouse before deciding,False,,,English
+CUST-081,Suresh Das,33,500000,Single,0,2500000,500000,Sales manager,Conservative,New child,17,Wants to increase existing cover,True,Needs time to review documents,2026-12-20,Hinglish
+CUST-082,Lata Joshi,57,700000,Single,0,15000000,300000,Freelancer,Aggressive,None,8,Asked about child education planning last call,True,Needs time to review documents,2026-12-26,Hinglish
+CUST-083,Meena Kumar,52,700000,Single,0,10000000,0,Doctor,Conservative,Marriage,160,Comparing with competitor product,False,,,Hinglish
+CUST-084,Kavita Kapoor,49,1500000,Single,0,15000000,1000000,Business owner,Conservative,Retirement approaching,116,Concerned about premium affordability,False,,,Hinglish
+CUST-085,Sanjay Shah,46,3000000,Single,0,10000000,0,Doctor,Moderate,None,122,Wants to discuss with spouse before deciding,False,,,English
+CUST-086,Kamla Kapoor,30,700000,Single,0,0,500000,Sales manager,Conservative,Marriage,172,Wants to discuss with spouse before deciding,False,,,Hinglish
+CUST-087,Neha Gupta,47,2500000,Married,2,15000000,500000,Freelancer,Moderate,Home loan,28,Asked about critical illness cover,True,"Interested but busy, call later",2026-12-24,English
+CUST-088,Ritu Sharma,42,1200000,Single,0,15000000,0,Doctor,Aggressive,Marriage,180,Wants guaranteed returns,False,,,Hinglish
+CUST-089,Priya Kumar,47,500000,Married,1,15000000,1000000,Sales manager,Conservative,Home loan,97,Prefers online claim process,True,Needs time to review documents,2026-12-25,Hinglish
+CUST-090,Asha Patel,35,2000000,Single,0,5000000,0,Teacher,Conservative,Marriage,114,Comparing with competitor product,True,Needs time to review documents,2026-12-26,Hinglish
+CUST-091,Deepak Bhat,53,2500000,Single,0,2500000,0,Freelancer,Moderate,Job change,171,Wants guaranteed returns,False,,,English
+CUST-092,Sanjay Joshi,39,2500000,Married,0,2500000,500000,Banker,Conservative,New child,2,Wants to increase existing cover,False,,,Hinglish
+CUST-093,Rahul Kumar,36,900000,Single,0,15000000,300000,Govt employee,Aggressive,None,11,Prefers online claim process,False,,,English
+CUST-094,Ajay Joshi,54,700000,Single,0,15000000,1000000,Teacher,Aggressive,Retirement approaching,6,Asked about critical illness cover,False,,,English
+CUST-095,Lata Kumar,54,2000000,Married,3,0,300000,Govt employee,Moderate,Marriage,87,Concerned about premium affordability,False,,,Hinglish
+CUST-096,Meena Nair,35,700000,Married,1,5000000,500000,Teacher,Aggressive,Home loan,66,Concerned about premium affordability,False,,,English
+CUST-097,Anil Desai,34,700000,Married,3,10000000,1000000,Banker,Aggressive,None,81,Interested in tax saving options,False,,,Hinglish
+CUST-098,Vikram Joshi,29,3000000,Single,0,5000000,500000,Freelancer,Aggressive,Retirement approaching,10,Asked about child education planning last call,True,"Interested but busy, call later",2026-12-24,Hinglish
+CUST-099,Anil Reddy,29,700000,Single,0,10000000,0,Banker,Moderate,Job change,122,Asked about surrender value,False,,,English
+CUST-100,Sunil Bose,28,3000000,Married,2,0,300000,Sales manager,Conservative,Job change,157,Interested in tax saving options,False,,,Hinglish
