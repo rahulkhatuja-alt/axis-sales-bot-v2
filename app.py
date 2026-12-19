@@ -194,10 +194,10 @@ elif mode == "👥 All Customers":
     display_cols = ["customer_id", "name", "age", "annual_income", "existing_life_cover",
                     "life_stage_trigger", "risk_appetite", "score", "product", "active_lead"]
     st.dataframe(
-        filtered[display_cols].sort_values("score", ascending=False),
-        use_container_width=True,
-        hide_index=True,
-    )
+    filtered[display_cols].sort_values("score", ascending=False),
+    width="stretch",
+    hide_index=True,
+)
 
     st.download_button(
         "⬇️ Download filtered list (CSV)",
