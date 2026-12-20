@@ -1,4 +1,5 @@
 
+
 import os
 from langchain_groq import ChatGroq
 from langchain_chroma import Chroma
@@ -72,54 +73,26 @@ say "NOT_IN_BROCHURE" and nothing else."""),
             ])
         else:
             context = "No brochure context available."
-        prompt = f"""You are an experienced life insurance sales coach. Generate a 100-word
-persuasive pitch a seller will actually SAY to this customer in a meeting.
+        prompt = f"""Generate a 100-word sales pitch for a life insurance seller.
 
-CUSTOMER PROFILE:
-- Name: {customer['name']}
-- Age: {customer['age']}
-- Income: Rs {customer['annual_income']:,}/year
-- Life stage: {customer.get('life_stage_trigger','None')}
-- Existing life cover: Rs {customer.get('existing_life_cover',0):,}
-- Existing health cover: Rs {customer.get('existing_health_cover',0):,}
-- Last contact: {customer.get('last_contact_days',0)} days ago
-- Notes: {customer.get('notes','')}
+CUSTOMER: {customer['name']}, age {customer['age']}, income Rs {customer['annual_income']:,},
+life-stage: {customer.get('life_stage_trigger','None')}, existing cover Rs {customer.get('existing_life_cover',0):,},
+note: {customer.get('notes','')}.
 
-RECOMMENDED PRODUCT:
-- {product_name} — {product_diff}
+PRODUCT: {product_name} - {product_diff}
 
-BROCHURE CONTEXT (use ONLY this for any product claim):
+CONTEXT FROM BROCHURE:
 {context}
 
-WRITE THE PITCH WITH THIS STRUCTURE (5 short lines, ~100 words total):
+Structure in 5 parts (1 line each):
+1. Hook (tied to life stage)
+2. Gap (protection or savings gap in plain language)
+3. Product recommendation
+4. Why it fits (one specific brochure feature, with citation)
+5. Opening question
 
-1. Personal hook — Open with their specific life stage/trigger. Make it
-   emotional, not factual.
-
-2. Gap in rupees — State the protection/savings gap in concrete numbers.
-   Make it feel real.
-
-3. Product bridge — Introduce the product as the SOLUTION, not as a feature
-   list. One sentence. Tie it to their gap.
-
-4. Proof point — One specific, verifiable fact from the brochure with
-   citation.
-
-5. Pre-emptive objection + ask — Address the most likely objection
-   ("premium lagega" / "baad mein dekhenge") in one line, then end with a
-   specific next step ("5-minute policy review chalte hain?").
-
-RULES:
-- Under 100 words total
-- Hinglish-friendly (conversational, not formal)
-- Every product claim MUST cite [Source: file, page]
-- No guarantees, no return promises — compliance-safe
-- Speak TO the customer, not ABOUT them
-- One specific next-step ask at the end
-
-Return ONLY the pitch, no explanations."""
+Under 100 words. Hinglish-friendly. Every product claim must cite [Source: file, page]."""
         try:
             return self.llm.invoke(prompt).content
         except Exception as e:
             return f"PITCH_ERROR: {type(e).__name__}: {str(e)}"
-
