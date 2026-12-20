@@ -174,8 +174,17 @@ elif mode == "👥 All Customers":
     col1, col2, col3, col4 = st.columns(4)
     search = col1.text_input("🔍 Search name or ID")
     lead_filter = col2.selectbox("Lead status", ["All", "Active leads only", "Non-active only"])
-    stage_filter = col3.selectbox("Life stage", ["All"] + sorted(all_df["life_stage_trigger"].unique().tolist()))
-    risk_filter = col4.selectbox("Risk appetite", ["All"] + sorted(all_df["risk_appetite"].unique().tolist()))
+    raw_stage = all_df["life_stage_trigger"].unique().tolist()
+    clean_stage = sorted(set(
+        ", ".join(v) if isinstance(v, list) else str(v) for v in raw_stage
+    ))
+    stage_filter = col3.selectbox("Life stage", ["All"] + clean_stage)
+    
+    raw_risk = all_df["risk_appetite"].unique().tolist()
+    clean_risk = sorted(set(
+        ", ".join(v) if isinstance(v, list) else str(v) for v in raw_risk
+    ))
+    risk_filter = col4.selectbox("Risk appetite", ["All"] + clean_risk)
 
     filtered = all_df.copy()
     if search:
