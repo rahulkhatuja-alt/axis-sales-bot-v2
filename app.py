@@ -129,16 +129,25 @@ if mode == "📋 Pre-Meeting":
         badge = '<span class="active-lead-badge">ACTIVE LEAD</span>' if c["active_lead"] else ""
         score_class = "score-high" if c["score"] >= 70 else "score-mid" if c["score"] >= 45 else "score-low"
         st.markdown('<div class="customer-card">', unsafe_allow_html=True)
-        st.markdown(f"### {c['name']} {badge} <span class='{score_class}'>Score: {c['score']}</span>", unsafe_allow_html=True)
+        score_emoji = "🔥" if c["score"] >= 80 else "⚡" if c["score"] >= 60 else "📌"
+        st.markdown(f"### {score_emoji} {c['name']} {badge} <span class='{score_class}'>Score: {c['score']}</span>", unsafe_allow_html=True)
         col1, col2 = st.columns([3, 1])
         with col1:
-            st.write("**Why today:** " + "; ".join(c["reasons"][:3]))
+            st.markdown("**Why this customer today:**")
+            for r in c["reasons"][:3]:
+                st.markdown(f"- {r}")
             st.write(f"**Age:** {c['age']} | **Income:** ₹{c['annual_income']:,} | **Cover:** ₹{c['existing_life_cover']:,}")
             st.write(f"**Recommended:** {c['product']} ({c['family']})")
             if c["product"] not in PRODUCTS_WITH_PDF:
                 st.caption("⚠️ Brochure not yet ingested for this product — pitch may cite related product.")
             if c["active_lead"]:
-                st.write(f"**Follow-up:** {c['follow_up_date']} — {c['lead_reason']}")
+                st.caption(f"💡 **Next:** Follow up — {c['lead_reason']}")
+            elif c["life_stage_trigger"] == "New child":
+                st.caption("💡 **Next:** Child education planning discuss karo — Shiksha Plus Super")
+            elif c["existing_life_cover"] == 0:
+                st.caption("💡 **Next:** Protection gap urgent hai — term plan se start karo")
+            elif c["last_contact_days"] > 90:
+                st.caption("💡 **Next:** Relationship refresh — policy review meeting propose karo")
         with col2:
             if st.button("Generate Pitch", key=f"btn_pitch_{c['customer_id']}"):
                 with st.spinner("Generating pitch..."):
@@ -147,7 +156,12 @@ if mode == "📋 Pre-Meeting":
                     st.session_state[f"pitch_text_{c['customer_id']}"] = pitch
                     st.session_state[f"pitch_src_{c['customer_id']}"] = retrieved
         if f"pitch_text_{c['customer_id']}" in st.session_state:
-            st.info(st.session_state[f"pitch_text_{c['customer_id']}"])
+            edited_pitch = st.text_area(
+                "Pitch (edit karo meeting se pehle)",
+                value=st.session_state[f"pitch_text_{c['customer_id']}"],
+                key=f"edit_pitch_{c['customer_id']}",
+                height=150,
+            )
             srcs_ret = st.session_state.get(f"pitch_src_{c['customer_id']}", [])
             if srcs_ret:
                 srcs = ", ".join(set(
@@ -155,8 +169,6 @@ if mode == "📋 Pre-Meeting":
                     for doc, _ in srcs_ret[:2]
                 ))
                 st.caption(f"📚 Sources: {srcs}")
-        st.markdown('</div>', unsafe_allow_html=True)
-
 # ---------- All Customers ----------
 elif mode == "👥 All Customers":
     st.markdown('<div class="main-header">All Customers</div>', unsafe_allow_html=True)
@@ -169,11 +181,13 @@ elif mode == "👥 All Customers":
         family, product, diff = recommend_product_for_customer(c)
         scored.append({**c, "score": score, "reasons": reasons,
                        "family": family, "product": product, "diff": diff})
-    all_df = pd.DataFrame(scored)
+    all_df["lead_status"] = all_df["score"].apply(
+        lambda s: "🔥 Hot" if s >= 80 else "⚡ Warm" if s >= 60 else "❄️ Cold"
+    )
 
-    col1, col2, col3, col4 = st.columns(4)
+    col1, col2, col3, col4, col5 = st.columns(5)
     search = col1.text_input("🔍 Search name or ID")
-    lead_filter = col2.selectbox("Lead status", ["All", "Active leads only", "Non-active only"])
+    lead_filter = col2.selectbox("Active lead", ["All", "Active leads only", "Non-active only"])
     raw_stage = all_df["life_stage_trigger"].unique().tolist()
     clean_stage = sorted(set(
         ", ".join(v) if isinstance(v, list) else str(v) for v in raw_stage
@@ -185,6 +199,7 @@ elif mode == "👥 All Customers":
         ", ".join(v) if isinstance(v, list) else str(v) for v in raw_risk
     ))
     risk_filter = col4.selectbox("Risk appetite", ["All"] + clean_risk)
+    status_filter = col5.selectbox("Lead status", ["All", "🔥 Hot", "⚡ Warm", "❄️ Cold"])
 
     filtered = all_df.copy()
     if search:
@@ -197,11 +212,14 @@ elif mode == "👥 All Customers":
         filtered = filtered[filtered["life_stage_trigger"] == stage_filter]
     if risk_filter != "All":
         filtered = filtered[filtered["risk_appetite"] == risk_filter]
+    if status_filter != "All":
+        filtered = filtered[filtered["lead_status"] == status_filter]
 
     st.write(f"**{len(filtered)} customers match your filters**")
 
     display_cols = ["customer_id", "name", "age", "annual_income", "existing_life_cover",
-                    "life_stage_trigger", "risk_appetite", "score", "product", "active_lead"]
+                    "life_stage_trigger", "risk_appetite", "score", "lead_status", "product", "active_lead"]
+
     st.dataframe(
     filtered[display_cols].sort_values("score", ascending=False),
     hide_index=True,
@@ -324,6 +342,23 @@ elif mode == "🗣️ In-Meeting":
                     st.markdown(ans)
                 else:
                     st.warning("Not in brochure → use SOS-01 (Info gap)")
+        st.divider()
+    st.subheader("📝 Meeting Notes")
+    notes = st.text_area("Kya discuss hua? (optional)", key="meeting_notes")
+    if st.button("Save Notes"):
+        notes_df = pd.DataFrame([{
+            "customer_id": customer_id,
+            "timestamp": datetime.now().isoformat(),
+            "notes": notes,
+            "outcome": response_type,
+        }])
+        try:
+            existing = pd.read_csv("data/meeting_notes.csv")
+            pd.concat([existing, notes_df]).to_csv("data/meeting_notes.csv", index=False)
+        except FileNotFoundError:
+            notes_df.to_csv("data/meeting_notes.csv", index=False)
+        st.success("Notes saved")
+
 
 # ---------- SOS ----------
 elif mode == "🆘 SOS":
