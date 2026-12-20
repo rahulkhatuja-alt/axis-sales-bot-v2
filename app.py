@@ -166,30 +166,19 @@ if mode == "📋 Pre-Meeting":
                     st.session_state[f"pitch_src_{c['customer_id']}"] = retrieved
         if f"pitch_text_{c['customer_id']}" in st.session_state:
             pitch_raw = st.session_state[f"pitch_text_{c['customer_id']}"]
+            # Robust parse
+            import re
+            en_match = re.search(r"(?:\*\*)?English(?:\*\*)?[:\s]*(.*?)(?=(?:\*\*)?Hinglish|\Z)", pitch_raw, re.DOTALL | re.IGNORECASE)
+            hi_match = re.search(r"(?:\*\*)?Hinglish(?:\*\*)?[:\s]*(.*)", pitch_raw, re.DOTALL | re.IGNORECASE)
+            en_text = en_match.group(1).strip() if en_match else pitch_raw
+            hi_text = hi_match.group(1).strip() if hi_match else "Hinglish version not generated — regenerate pitch"
             tab_en, tab_hi = st.tabs(["🇬🇧 English", "🇮🇳 Hinglish"])
             with tab_en:
-                st.text_area(
-                    "English pitch (edit before meeting)",
-                    value=pitch_raw.split("**Hinglish:**")[0].replace("**English:**", "").strip()
-                    if "**English:**" in pitch_raw else pitch_raw,
-                    key=f"edit_en_{c['customer_id']}",
-                    height=150,
-                )
+                st.text_area("English pitch (edit before meeting)", value=en_text,
+                             key=f"edit_en_{c['customer_id']}", height=150)
             with tab_hi:
-                st.text_area(
-                    "Hinglish pitch (edit before meeting)",
-                    value=pitch_raw.split("**Hinglish:**")[-1].strip()
-                    if "**Hinglish:**" in pitch_raw else pitch_raw,
-                    key=f"edit_hi_{c['customer_id']}",
-                    height=150,
-                )
-            srcs_ret = st.session_state.get(f"pitch_src_{c['customer_id']}", [])
-            if srcs_ret:
-                srcs = ", ".join(set(
-                    f"{doc.metadata.get('source_file','?')} p.{doc.metadata.get('page','?')}"
-                    for doc, _ in srcs_ret[:2]
-                ))
-                st.caption(f"📚 Sources: {srcs}")
+                st.text_area("Hinglish pitch (edit before meeting)", value=hi_text,
+                             key=f"edit_hi_{c['customer_id']}", height=150)
 # ---------- All Customers ----------
 elif mode == "👥 All Customers":
     st.markdown('<div class="main-header">All Customers</div>', unsafe_allow_html=True)
