@@ -117,13 +117,6 @@ RULES:
 - Speak TO the customer, not ABOUT them
 - One specific next-step ask at the end
 
-OUTPUT FORMAT (return exactly this):
-**English:**
-<100-word English pitch>
-
-**Hinglish:**
-<100-word Hinglish pitch>"""
-
 Return ONLY the pitch, no explanations."""
         try:
             return self.llm.invoke(prompt).content
