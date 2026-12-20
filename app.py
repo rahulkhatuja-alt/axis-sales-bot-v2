@@ -399,8 +399,15 @@ elif mode == "🆘 SOS":
         list(SOS_CATEGORIES.keys()),
         format_func=lambda x: f"{x}: {SOS_CATEGORIES[x]['label']}",
     )
-    customer_id = st.selectbox("Customer", df["customer_id"].tolist())
-    product_ctx = st.text_input("Product in focus", value="Smart Term Plan Plus")
+    customer_options = df.apply(lambda r: f"{r['customer_id']} - {r['name']}", axis=1).tolist()
+    selected_label = st.selectbox("Customer", customer_options)
+    customer_id = selected_label.split(" - ")[0]
+    cust_row = df[df["customer_id"] == customer_id].iloc[0].to_dict()
+    _, recommended_product, _ = recommend_product_for_customer(cust_row)
+    product_ctx = st.text_input(
+        "Product in focus (auto-selected from customer's recommendation)",
+        value=recommended_product or "Smart Term Plan Plus",
+    )
     trigger_text = st.text_input("What did the customer ask?")
 
     if st.button("Trigger SOS"):
