@@ -142,6 +142,10 @@ if mode == "📋 Pre-Meeting":
                 st.caption("⚠️ Brochure not yet ingested for this product — pitch may cite related product.")
             if c["active_lead"]:
                 st.caption(f"💡 **Next:** Follow up — {c['lead_reason']}")
+            if c["last_contact_days"] > 14 and not c["active_lead"]:
+                st.caption("📞 **Follow-up overdue:** 14+ din se contact nahi — aaj call karo")
+            elif c["last_contact_days"] > 7:
+                st.caption("📅 **Follow-up due:** 7+ din ho gaye — touchpoint banao")
             elif c["life_stage_trigger"] == "New child":
                 st.caption("💡 **Next:** Child education planning discuss karo — Shiksha Plus Super")
             elif c["existing_life_cover"] == 0:
