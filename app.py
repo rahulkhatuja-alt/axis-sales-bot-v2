@@ -419,7 +419,11 @@ elif mode == "🆘 SOS":
 elif mode == "🔍 Quick Lookup":
     st.markdown('<div class="main-header">Quick Lookup</div>', unsafe_allow_html=True)
     st.markdown('<div class="sub-header">Product-locked PDF search with source pages</div>', unsafe_allow_html=True)
-
+all_products = sorted(set(
+        product_name
+        for products in FAMILY_TO_PRODUCTS.values()
+        for product_name, _ in products
+    ))
     product_ctx = st.text_input("Active product", value="Smart Term Plan Plus")
     query = st.text_input("Search within this product's brochure")
     if st.button("Search"):
@@ -436,8 +440,9 @@ elif mode == "🔍 Quick Lookup":
                 st.divider()
     st.subheader("Compare two products")
     col_a, col_b = st.columns(2)
-    prod_a = col_a.text_input("Product A", value="Smart Term Plan Plus", key="cmp_a")
-    prod_b = col_b.text_input("Product B", value="Smart Secure Plus Plan", key="cmp_b")
+    prod_a = col_a.selectbox("Product A", all_products, key="cmp_a")
+    prod_b = col_b.selectbox("Product B", all_products,
+                              index=1 if len(all_products) > 1 else 0, key="cmp_b")
     if st.button("Compare"):
         with st.spinner("Comparing..."):
             ans_a, ret_a = rag.answer(f"{prod_a} key features")
