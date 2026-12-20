@@ -299,6 +299,17 @@ elif mode == "🗣️ In-Meeting":
 
     if response_type == "Not interested":
         reason = st.text_input("Reason (e.g., mehnga hai, already covered)", key="objection_reason")
+        with st.expander("📚 Common objections — quick scripts"):
+            st.markdown("""
+            **1. "I don't get my money back"**
+            > "You're right — term plans don't return premiums because they're pure protection. Plans that return money charge for it inside the premium. That's why a large cover costs so little here."
+
+            **2. "I'm too young, I'll buy later"**
+            > "Premium depends on age. What costs X today will cost 30-40% more in 5 years. And until then, your family stays unprotected."
+
+            **3. "My employer already covers me"**
+            > "Employer cover ends the day the job ends. And it's not sized to your family's actual need. Treat it as a supplement, not a substitute."
+            """)
         if st.button("Handle Objection"):
             with st.spinner("Finding response..."):
                 family, product, diff = recommend_product_for_customer(customer)
