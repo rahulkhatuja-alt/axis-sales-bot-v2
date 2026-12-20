@@ -113,7 +113,7 @@ if mode == "📋 Pre-Meeting":
 
     st.info(f"**Today's plan:** {len(active_leads)} active leads to follow up, "
             f"{len(high_priority)} high-priority new conversations.")
-
+    st.caption("💡 **Tip:** Use **All Customers** for filters and search, **In-Meeting** for live objection support, and **Ask Anything** for free-text product questions.")
     plan_df = pd.DataFrame([{
         "Customer ID": c["customer_id"], "Name": c["name"], "Score": c["score"],
         "Reasons": "; ".join(c["reasons"][:3]), "Recommended Product": c["product"],
@@ -178,7 +178,8 @@ if mode == "📋 Pre-Meeting":
 elif mode == "👥 All Customers":
     st.markdown('<div class="main-header">All Customers</div>', unsafe_allow_html=True)
     st.markdown('<div class="sub-header">Search, filter, and inspect any customer profile</div>', unsafe_allow_html=True)
-
+    st.caption("💬 **Hybrid tip:** For structured search, use **Quick Lookup**. For free-text, ask here. For customer-specific pitch, use **Pre-Meeting** or **In-Meeting**.")
+    st.caption("🔍 **Hybrid view:** Filter by lead status, life stage, risk appetite, or lead status. Click any row's customer in the detail section below for a full profile and pitch.")
     scored = []
     for _, row in df.iterrows():
         c = row.to_dict()
@@ -323,6 +324,7 @@ elif mode == "🗣️ In-Meeting":
                         st.warning("Cannot verify from brochure. Use SOS-01 (Info gap).")
                 else:
                     st.warning("No brochure context. Use SOS-01 (Info gap).")
+                    st.caption("⚠️ **Compliance reminder:** Never guarantee claim payout or misstate coverage. Stick to brochure-backed facts only.")
         if st.button("Mark as Active Lead (interested but no time)"):
             df.loc[df["customer_id"] == customer_id, "active_lead"] = True
             df.loc[df["customer_id"] == customer_id, "lead_reason"] = "Marked during meeting"
@@ -364,6 +366,7 @@ elif mode == "🗣️ In-Meeting":
                     st.markdown(ans)
                 else:
                     st.warning("Not in brochure → use SOS-01 (Info gap)")
+                    st.caption("⚠️ **Compliance reminder:** Quote only what the brochure states. For anything unverified, use SOS-01.")
         st.divider()
     st.subheader("📝 Meeting Notes")
     notes = st.text_area("What was discussed? (optional)", key="meeting_notes")
@@ -417,7 +420,8 @@ elif mode == "🆘 SOS":
         st.markdown(f"**WHAT NOT TO SAY:**\n\n> ❌ {result['what_not_to_say']}")
         st.markdown(f"**NEXT ACTION:**\n\n> → {result['next_action']}")
         st.success(f"✅ Auto-logged. Record types: {', '.join(result['record_types'])} | Routed to: {result['route_to']}")
-
+    if cat_id == "SOS-04":
+            st.error("🚨 **High compliance risk:** This category involves return promises on market-linked products. Do not proceed without compliance review.")
     try:
         _log = pd.read_csv("data/sos_records.csv")
         c1, c2, c3 = st.columns(3)
