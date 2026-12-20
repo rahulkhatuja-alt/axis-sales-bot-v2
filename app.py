@@ -166,7 +166,7 @@ if mode == "📋 Pre-Meeting":
                     st.session_state[f"pitch_src_{c['customer_id']}"] = retrieved
         if f"pitch_text_{c['customer_id']}" in st.session_state:
             edited_pitch = st.text_area(
-                "Pitch (edit karo meeting se pehle)",
+                "Pitch (100 Words Hinglish)",
                 value=st.session_state[f"pitch_text_{c['customer_id']}"],
                 key=f"edit_pitch_{c['customer_id']}",
                 height=150,
