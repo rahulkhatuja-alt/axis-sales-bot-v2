@@ -204,7 +204,6 @@ elif mode == "👥 All Customers":
                     "life_stage_trigger", "risk_appetite", "score", "product", "active_lead"]
     st.dataframe(
     filtered[display_cols].sort_values("score", ascending=False),
-    width="stretch",
     hide_index=True,
 )
 
