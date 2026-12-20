@@ -165,20 +165,19 @@ if mode == "📋 Pre-Meeting":
                     st.session_state[f"pitch_text_{c['customer_id']}"] = pitch
                     st.session_state[f"pitch_src_{c['customer_id']}"] = retrieved
         if f"pitch_text_{c['customer_id']}" in st.session_state:
-            pitch_raw = st.session_state[f"pitch_text_{c['customer_id']}"]
-            # Robust parse
-            import re
-            en_match = re.search(r"(?:\*\*)?English(?:\*\*)?[:\s]*(.*?)(?=(?:\*\*)?Hinglish|\Z)", pitch_raw, re.DOTALL | re.IGNORECASE)
-            hi_match = re.search(r"(?:\*\*)?Hinglish(?:\*\*)?[:\s]*(.*)", pitch_raw, re.DOTALL | re.IGNORECASE)
-            en_text = en_match.group(1).strip() if en_match else pitch_raw
-            hi_text = hi_match.group(1).strip() if hi_match else "Hinglish version not generated — regenerate pitch"
-            tab_en, tab_hi = st.tabs(["🇬🇧 English", "🇮🇳 Hinglish"])
-            with tab_en:
-                st.text_area("English pitch (edit before meeting)", value=en_text,
-                             key=f"edit_en_{c['customer_id']}", height=150)
-            with tab_hi:
-                st.text_area("Hinglish pitch (edit before meeting)", value=hi_text,
-                             key=f"edit_hi_{c['customer_id']}", height=150)
+            edited_pitch = st.text_area(
+                "Pitch (Pre-Meeting)",
+                value=st.session_state[f"pitch_text_{c['customer_id']}"],
+                key=f"edit_pitch_{c['customer_id']}",
+                height=150,
+            )
+            srcs_ret = st.session_state.get(f"pitch_src_{c['customer_id']}", [])
+            if srcs_ret:
+                srcs = ", ".join(set(
+                    f"{doc.metadata.get('source_file','?')} p.{doc.metadata.get('page','?')}"
+                    for doc, _ in srcs_ret[:2]
+                ))
+                st.caption(f"📚 Sources: {srcs}")
 # ---------- All Customers ----------
 elif mode == "👥 All Customers":
     st.markdown('<div class="main-header">All Customers</div>', unsafe_allow_html=True)
@@ -451,23 +450,17 @@ elif mode == "🆘 SOS":
 elif mode == "🔍 Quick Lookup":
     st.markdown('<div class="main-header">Quick Lookup</div>', unsafe_allow_html=True)
     st.markdown('<div class="sub-header">Product-locked PDF search with source pages</div>', unsafe_allow_html=True)
-    all_products = ["All products"] + sorted(set(
-        product_name
-        for products in FAMILY_TO_PRODUCTS.values()
-        for product_name, _ in products
-    ))
+    all_products = sorted(set(
+            product_name
+            for products in FAMILY_TO_PRODUCTS.values()
+            for product_name, _ in products
+        ))
     product_ctx = st.selectbox("Active product", all_products, key="ql_product")
-    if product_ctx == "All products":
-        product_ctx = ""
     query = st.text_input("Search within this product's brochure")
     if st.button("Search"):
         with st.spinner("Searching..."):
             scoped_query = f"{product_ctx} {query}" if product_ctx else query
-            if not ans and product_ctx:
-                ans, retrieved = rag.answer(query)
             ans, retrieved = rag.answer(scoped_query)
-            if not ans and product_ctx:
-                ans, retrieved = rag.answer(query)
             if ans:
                 st.markdown(ans)
                 with st.expander("Retrieved sources"):
@@ -475,6 +468,7 @@ elif mode == "🔍 Quick Lookup":
                         st.write(f"- {doc.metadata.get('source_file')} p.{doc.metadata.get('page')} (score {score:.2f})")
             else:
                 st.warning("Not found in brochure → SOS-01 (Info gap)")
+                st.divider()
     st.subheader("Compare two products")
     col_a, col_b = st.columns(2)
     prod_a = col_a.selectbox("Product A", all_products, key="cmp_a")
