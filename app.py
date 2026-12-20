@@ -451,7 +451,7 @@ elif mode == "🔍 Quick Lookup":
             for products in FAMILY_TO_PRODUCTS.values()
             for product_name, _ in products
         ))
-    product_ctx = st.text_input("Active product", value="Smart Term Plan Plus")
+    product_ctx = st.selectbox("Active product", all_products, key="ql_product")
     query = st.text_input("Search within this product's brochure")
     if st.button("Search"):
         with st.spinner("Searching..."):
