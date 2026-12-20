@@ -166,7 +166,7 @@ if mode == "📋 Pre-Meeting":
                     st.session_state[f"pitch_src_{c['customer_id']}"] = retrieved
         if f"pitch_text_{c['customer_id']}" in st.session_state:
             edited_pitch = st.text_area(
-                "Pitch (Pre-Meeting)",
+                "Pitch (edit karo meeting se pehle)",
                 value=st.session_state[f"pitch_text_{c['customer_id']}"],
                 key=f"edit_pitch_{c['customer_id']}",
                 height=150,
@@ -450,17 +450,23 @@ elif mode == "🆘 SOS":
 elif mode == "🔍 Quick Lookup":
     st.markdown('<div class="main-header">Quick Lookup</div>', unsafe_allow_html=True)
     st.markdown('<div class="sub-header">Product-locked PDF search with source pages</div>', unsafe_allow_html=True)
-    all_products = sorted(set(
-            product_name
-            for products in FAMILY_TO_PRODUCTS.values()
-            for product_name, _ in products
-        ))
+    all_products = ["All products"] + sorted(set(
+        product_name
+        for products in FAMILY_TO_PRODUCTS.values()
+        for product_name, _ in products
+    ))
     product_ctx = st.selectbox("Active product", all_products, key="ql_product")
+    if product_ctx == "All products":
+        product_ctx = ""
     query = st.text_input("Search within this product's brochure")
     if st.button("Search"):
         with st.spinner("Searching..."):
             scoped_query = f"{product_ctx} {query}" if product_ctx else query
+            if not ans and product_ctx:
+                ans, retrieved = rag.answer(query)
             ans, retrieved = rag.answer(scoped_query)
+            if not ans and product_ctx:
+                ans, retrieved = rag.answer(query)
             if ans:
                 st.markdown(ans)
                 with st.expander("Retrieved sources"):
@@ -468,7 +474,6 @@ elif mode == "🔍 Quick Lookup":
                         st.write(f"- {doc.metadata.get('source_file')} p.{doc.metadata.get('page')} (score {score:.2f})")
             else:
                 st.warning("Not found in brochure → SOS-01 (Info gap)")
-                st.divider()
     st.subheader("Compare two products")
     col_a, col_b = st.columns(2)
     prod_a = col_a.selectbox("Product A", all_products, key="cmp_a")
