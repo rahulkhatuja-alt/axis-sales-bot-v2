@@ -461,6 +461,8 @@ elif mode == "🔍 Quick Lookup":
         with st.spinner("Searching..."):
             scoped_query = f"{product_ctx} {query}" if product_ctx else query
             ans, retrieved = rag.answer(scoped_query)
+            if not ans and product_ctx:
+                ans, retrieved = rag.answer(query)
             if ans:
                 st.markdown(ans)
                 with st.expander("Retrieved sources"):
@@ -468,7 +470,6 @@ elif mode == "🔍 Quick Lookup":
                         st.write(f"- {doc.metadata.get('source_file')} p.{doc.metadata.get('page')} (score {score:.2f})")
             else:
                 st.warning("Not found in brochure → SOS-01 (Info gap)")
-                st.divider()
     st.subheader("Compare two products")
     col_a, col_b = st.columns(2)
     prod_a = col_a.selectbox("Product A", all_products, key="cmp_a")
