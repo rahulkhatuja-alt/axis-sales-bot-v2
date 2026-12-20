@@ -181,6 +181,7 @@ elif mode == "👥 All Customers":
         family, product, diff = recommend_product_for_customer(c)
         scored.append({**c, "score": score, "reasons": reasons,
                        "family": family, "product": product, "diff": diff})
+    all_df = pd.DataFrame(scored)
     all_df["lead_status"] = all_df["score"].apply(
         lambda s: "🔥 Hot" if s >= 80 else "⚡ Warm" if s >= 60 else "❄️ Cold"
     )
