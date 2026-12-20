@@ -143,9 +143,9 @@ if mode == "📋 Pre-Meeting":
             if c["active_lead"]:
                 st.caption(f"💡 **Next:** Follow up — {c['lead_reason']}")
             if c["last_contact_days"] > 14 and not c["active_lead"]:
-                st.caption("📞 **Follow-up overdue:** 14+ din se contact nahi — aaj call karo")
+                st.caption("📞 **Follow-up overdue:** Past 14 days - Contact!")
             elif c["last_contact_days"] > 7:
-                st.caption("📅 **Follow-up due:** 7+ din ho gaye — touchpoint banao")
+                st.caption("📅 **Follow-up due:** Past 7 days - Touchpoint!!")
             elif c["life_stage_trigger"] == "New child":
                 st.caption("💡 **Next:** Child education planning discuss karo — Shiksha Plus Super")
             elif c["existing_life_cover"] == 0:
@@ -186,6 +186,12 @@ elif mode == "👥 All Customers":
         scored.append({**c, "score": score, "reasons": reasons,
                        "family": family, "product": product, "diff": diff})
     all_df = pd.DataFrame(scored)
+    all_df["cross_sell_opp"] = all_df.apply(lambda r: (
+        "🏥 Health cover missing" if r["existing_health_cover"] == 0
+        else "🛡️ Life cover missing" if r["existing_life_cover"] == 0
+        else "👨‍👩‍👧 Family cover gap" if r["dependents"] > 0 and r["existing_life_cover"] < r["annual_income"] * 5
+        else ""
+    ), axis=1)
     all_df["lead_status"] = all_df["score"].apply(
         lambda s: "🔥 Hot" if s >= 80 else "⚡ Warm" if s >= 60 else "❄️ Cold"
     )
@@ -222,8 +228,7 @@ elif mode == "👥 All Customers":
 
     st.write(f"**{len(filtered)} customers match your filters**")
 
-    display_cols = ["customer_id", "name", "age", "annual_income", "existing_life_cover",
-                    "life_stage_trigger", "risk_appetite", "score", "lead_status", "product", "active_lead"]
+    display_cols = ["customer_id", "name", "score", "lead_status", "cross_sell_opp", "product", "active_lead"]
 
     st.dataframe(
     filtered[display_cols].sort_values("score", ascending=False),
