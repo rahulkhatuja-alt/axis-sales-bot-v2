@@ -392,7 +392,7 @@ elif mode == "🗣️ In-Meeting":
 # ---------- SOS ----------
 elif mode == "🆘 SOS":
     st.markdown('<div class="main-header">SOS — Fallback</div>', unsafe_allow_html=True)
-    st.markdown('<div class="sub-header">Fixed fallback responses — never hallucinated</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sub-header">Fixed fallback responses </div>', unsafe_allow_html=True)
 
     cat_id = st.selectbox(
         "Select SOS category",
