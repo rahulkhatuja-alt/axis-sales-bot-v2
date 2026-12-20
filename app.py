@@ -165,12 +165,24 @@ if mode == "📋 Pre-Meeting":
                     st.session_state[f"pitch_text_{c['customer_id']}"] = pitch
                     st.session_state[f"pitch_src_{c['customer_id']}"] = retrieved
         if f"pitch_text_{c['customer_id']}" in st.session_state:
-            edited_pitch = st.text_area(
-                "Pitch (edit karo meeting se pehle)",
-                value=st.session_state[f"pitch_text_{c['customer_id']}"],
-                key=f"edit_pitch_{c['customer_id']}",
-                height=150,
-            )
+            pitch_raw = st.session_state[f"pitch_text_{c['customer_id']}"]
+            tab_en, tab_hi = st.tabs(["🇬🇧 English", "🇮🇳 Hinglish"])
+            with tab_en:
+                st.text_area(
+                    "English pitch (edit before meeting)",
+                    value=pitch_raw.split("**Hinglish:**")[0].replace("**English:**", "").strip()
+                    if "**English:**" in pitch_raw else pitch_raw,
+                    key=f"edit_en_{c['customer_id']}",
+                    height=150,
+                )
+            with tab_hi:
+                st.text_area(
+                    "Hinglish pitch (edit before meeting)",
+                    value=pitch_raw.split("**Hinglish:**")[-1].strip()
+                    if "**Hinglish:**" in pitch_raw else pitch_raw,
+                    key=f"edit_hi_{c['customer_id']}",
+                    height=150,
+                )
             srcs_ret = st.session_state.get(f"pitch_src_{c['customer_id']}", [])
             if srcs_ret:
                 srcs = ", ".join(set(
