@@ -433,6 +433,34 @@ elif mode == "🔍 Quick Lookup":
                         st.write(f"- {doc.metadata.get('source_file')} p.{doc.metadata.get('page')} (score {score:.2f})")
             else:
                 st.warning("Not found in brochure → SOS-01 (Info gap)")
+                st.divider()
+    st.subheader("Compare two products")
+    col_a, col_b = st.columns(2)
+    prod_a = col_a.text_input("Product A", value="Smart Term Plan Plus", key="cmp_a")
+    prod_b = col_b.text_input("Product B", value="Smart Secure Plus Plan", key="cmp_b")
+    if st.button("Compare"):
+        with st.spinner("Comparing..."):
+            ans_a, ret_a = rag.answer(f"{prod_a} key features")
+            ans_b, ret_b = rag.answer(f"{prod_b} key features")
+            col1, col2 = st.columns(2)
+            with col1:
+                st.markdown(f"**{prod_a}**")
+                st.markdown(ans_a[:600] if ans_a else "Not found in brochure")
+                if ret_a:
+                    srcs_a = ", ".join(set(
+                        f"{doc.metadata.get('source_file','?')} p.{doc.metadata.get('page','?')}"
+                        for doc, _ in ret_a[:2]
+                    ))
+                    st.caption(f"📚 {srcs_a}")
+            with col2:
+                st.markdown(f"**{prod_b}**")
+                st.markdown(ans_b[:600] if ans_b else "Not found in brochure")
+                if ret_b:
+                    srcs_b = ", ".join(set(
+                        f"{doc.metadata.get('source_file','?')} p.{doc.metadata.get('page','?')}"
+                        for doc, _ in ret_b[:2]
+                    ))
+                    st.caption(f"📚 {srcs_b}")
 
 # ---------- Ask Anything ----------
 elif mode == "💬 Ask Anything":
