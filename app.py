@@ -365,13 +365,20 @@ elif mode == "🗣️ In-Meeting":
                     st.warning("Not in brochure → use SOS-01 (Info gap)")
         st.divider()
     st.subheader("📝 Meeting Notes")
-    notes = st.text_area("Kya discuss hua? (optional)", key="meeting_notes")
+    notes = st.text_area("What was discussed? (optional)", key="meeting_notes")
+    outcome = st.selectbox("Meeting outcome", [
+        "Interested — follow up",
+        "Not interested — closed",
+        "Active lead — callback scheduled",
+        "Proposal sent",
+        "Sale closed",
+    ])
     if st.button("Save Notes"):
         notes_df = pd.DataFrame([{
             "customer_id": customer_id,
             "timestamp": datetime.now().isoformat(),
             "notes": notes,
-            "outcome": response_type,
+            "outcome": outcome,
         }])
         try:
             existing = pd.read_csv("data/meeting_notes.csv")
