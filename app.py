@@ -419,11 +419,11 @@ elif mode == "🆘 SOS":
 elif mode == "🔍 Quick Lookup":
     st.markdown('<div class="main-header">Quick Lookup</div>', unsafe_allow_html=True)
     st.markdown('<div class="sub-header">Product-locked PDF search with source pages</div>', unsafe_allow_html=True)
-all_products = sorted(set(
-        product_name
-        for products in FAMILY_TO_PRODUCTS.values()
-        for product_name, _ in products
-    ))
+    all_products = sorted(set(
+            product_name
+            for products in FAMILY_TO_PRODUCTS.values()
+            for product_name, _ in products
+        ))
     product_ctx = st.text_input("Active product", value="Smart Term Plan Plus")
     query = st.text_input("Search within this product's brochure")
     if st.button("Search"):
