@@ -69,6 +69,7 @@ rag = load_rag()
 # ---------- Sidebar ----------
 st.sidebar.markdown("## 🛡️ Axis Max Sales Assistant")
 st.sidebar.caption("AI-powered planning for life insurance sellers")
+st.sidebar.caption("v2.0 · RAG-grounded · Citation-first")
 
 mode = st.sidebar.radio(
     "Navigate",
@@ -136,7 +137,7 @@ if mode == "📋 Pre-Meeting":
             st.markdown("**Why this customer today:**")
             for r in c["reasons"][:3]:
                 st.markdown(f"- {r}")
-            st.write(f"**Age:** {c['age']} | **Income:** ₹{c['annual_income']:,} | **Cover:** ₹{c['existing_life_cover']:,}")
+            st.write(f"**Age:** {c['age']} | **Income:** ₹{c['annual_income']:,} | **Cover:** ₹{c['existing_life_cover']:,} | **Last contact:** {c['last_contact_days']}d ago")
             st.write(f"**Recommended:** {c['product']} ({c['family']})")
             if c["product"] not in PRODUCTS_WITH_PDF:
                 st.caption("⚠️ Brochure not yet ingested for this product — pitch may cite related product.")
@@ -410,6 +411,14 @@ elif mode == "🆘 SOS":
         st.markdown(f"**NEXT ACTION:**\n\n> → {result['next_action']}")
         st.success(f"✅ Auto-logged. Record types: {', '.join(result['record_types'])} | Routed to: {result['route_to']}")
 
+    try:
+        _log = pd.read_csv("data/sos_records.csv")
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Total SOS", len(_log))
+        c2.metric("Open", len(_log[_log["status"] == "open"]))
+        c3.metric("Info gaps", len(_log[_log["record_type"].str.contains("info_gap", na=False)]))
+    except Exception:
+        pass
     st.subheader("SOS Log (latest 10)")
     try:
         log = pd.read_csv("data/sos_records.csv").tail(10)
