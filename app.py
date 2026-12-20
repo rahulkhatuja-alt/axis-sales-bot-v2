@@ -450,16 +450,20 @@ elif mode == "🆘 SOS":
 elif mode == "🔍 Quick Lookup":
     st.markdown('<div class="main-header">Quick Lookup</div>', unsafe_allow_html=True)
     st.markdown('<div class="sub-header">Product-locked PDF search with source pages</div>', unsafe_allow_html=True)
-    all_products = sorted(set(
-            product_name
-            for products in FAMILY_TO_PRODUCTS.values()
-            for product_name, _ in products
-        ))
+    all_products = ["All products"] + sorted(set(
+        product_name
+        for products in FAMILY_TO_PRODUCTS.values()
+        for product_name, _ in products
+    ))
     product_ctx = st.selectbox("Active product", all_products, key="ql_product")
+    if product_ctx == "All products":
+        product_ctx = ""
     query = st.text_input("Search within this product's brochure")
     if st.button("Search"):
         with st.spinner("Searching..."):
             scoped_query = f"{product_ctx} {query}" if product_ctx else query
+            if not ans and product_ctx:
+                ans, retrieved = rag.answer(query)
             ans, retrieved = rag.answer(scoped_query)
             if not ans and product_ctx:
                 ans, retrieved = rag.answer(query)
