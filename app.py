@@ -472,6 +472,13 @@ elif mode == "🔍 Quick Lookup":
                         st.write(f"- {doc.metadata.get('source_file')} p.{doc.metadata.get('page')} (score {score:.2f})")
             else:
                 st.warning("Not found in brochure → SOS-01 (Info gap)")
+
+    st.divider()
+    st.subheader("Compare two products")
+    col_a, col_b = st.columns(2)
+    prod_a = col_a.selectbox("Product A", all_products, key="cmp_a")
+    prod_b = col_b.selectbox("Product B", all_products,
+                              index=1 if len(all_products) > 1 else 0, key="cmp_b")
     if st.button("Compare"):
         with st.spinner("Comparing..."):
             ans_a, ret_a = rag.answer(f"{prod_a} key features")
